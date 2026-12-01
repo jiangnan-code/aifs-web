@@ -43,6 +43,12 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: () => import('@/layout/components/SocialCallback/index.vue')
   },
   {
+    // AI 随访：患者自填问卷（免登录，令牌访问）
+    path: '/fu/h5/:token',
+    component: () => import('@/views/followup/h5/index.vue'),
+    hidden: true
+  },
+  {
     path: '/login',
     component: () => import('@/views/login.vue'),
     hidden: true
