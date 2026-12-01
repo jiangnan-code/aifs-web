@@ -193,3 +193,42 @@ export const appSupport = (token: string): AxiosPromise<any[]> =>
   request({ url: `/followup/public/app/${token}/support`, method: 'get', headers: pub });
 export const patientAppLink = (id: string | number): AxiosPromise<string> =>
   request({ url: `/followup/patient/${id}/appLink`, method: 'get' });
+
+// ---------------------------------------------------------------- 风险模型
+export const riskModels = (): AxiosPromise<any[]> => request({ url: '/followup/risk/model/list', method: 'get' });
+export const getRiskModel = (id: string | number): AxiosPromise<any> =>
+  request({ url: `/followup/risk/model/${id}`, method: 'get' });
+export const saveRiskModel = (data: any) => request({ url: '/followup/risk/model', method: 'post', data });
+export const delRiskModel = (id: string | number) => request({ url: `/followup/risk/model/${id}`, method: 'delete' });
+export const tryRiskModel = (id: string | number, values: Record<string, any>): AxiosPromise<any> =>
+  request({ url: `/followup/risk/model/${id}/try`, method: 'post', data: values, headers: { repeatSubmit: false } });
+export const assessPatient = (patientId: string | number, modelId: string | number, act = false): AxiosPromise<any> =>
+  request({ url: `/followup/risk/assess/${patientId}/${modelId}`, method: 'post', params: { act } });
+export const riskAssessments = (query: any): AxiosPromise<PageResult<any>> =>
+  request({ url: '/followup/risk/assessment/list', method: 'get', params: query });
+export const riskStats = (): AxiosPromise<any> => request({ url: '/followup/risk/assessment/stats', method: 'get' });
+
+// ---------------------------------------------------------------- 双向转诊 / 会诊
+export const listReferral = (query: any): AxiosPromise<PageResult<any>> =>
+  request({ url: '/followup/referral/list', method: 'get', params: query });
+export const getReferral = (id: string | number): AxiosPromise<any> =>
+  request({ url: `/followup/referral/${id}`, method: 'get' });
+export const referralStats = (days = 365): AxiosPromise<any> =>
+  request({ url: '/followup/referral/stats', method: 'get', params: { days } });
+export const createReferral = (data: any): AxiosPromise<any> =>
+  request({ url: '/followup/referral', method: 'post', data });
+export const referralAction = (
+  id: string | number,
+  action: 'accept' | 'visit' | 'close' | 'reject' | 'cancel',
+  data: any = {}
+) => request({ url: `/followup/referral/${id}/${action}`, method: 'put', data });
+export const listConsult = (query: any): AxiosPromise<PageResult<any>> =>
+  request({ url: '/followup/consult/list', method: 'get', params: query });
+export const addConsult = (data: any) => request({ url: '/followup/consult', method: 'post', data });
+export const delConsult = (id: string | number) => request({ url: `/followup/consult/${id}`, method: 'delete' });
+
+// ---------------------------------------------------------------- 报告 / 工作量
+export const patientReport = (id: string | number): AxiosPromise<any> =>
+  request({ url: `/followup/report/patient/${id}`, method: 'get' });
+export const workloadStats = (days = 30): AxiosPromise<any[]> =>
+  request({ url: '/followup/stats/workload', method: 'get', params: { days } });

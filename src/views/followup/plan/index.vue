@@ -177,6 +177,7 @@ import type { FormVO, PlanForm, PlanNode, PlanQuery, PlanVO } from '@/api/follow
 import { addPlan, delPlan, educationOptions, formOptions, getPlan, listPlan, updatePlan } from '@/api/followup';
 import { useLoading } from '@/hooks/async/useLoading';
 import modal from '@/plugins/modal';
+import { parseJsonSafe } from '../components/json';
 
 const list = ref<PlanVO[]>([]);
 const total = ref(0);
@@ -190,7 +191,7 @@ const nodes = ref<PlanNode[]>([]);
 
 const parseNodes = (s: string): PlanNode[] => {
   try {
-    return JSON.parse(s || '[]');
+    return parseJsonSafe(s, []);
   } catch {
     return [];
   }

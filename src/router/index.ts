@@ -67,6 +67,12 @@ export const constantRoutes: RouteRecordRaw[] = [
     hidden: true
   },
   {
+    // AI 随访：个人评估报告（需登录，无侧边栏，便于打印）
+    path: '/fu/report/:patientId',
+    component: () => import('@/views/followup/report/index.vue'),
+    hidden: true
+  },
+  {
     path: '/login',
     component: () => import('@/views/login.vue'),
     hidden: true

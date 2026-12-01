@@ -79,6 +79,7 @@
 <script setup name="FollowupMobile" lang="ts">
 import { claimAlert, getForm, getPatient, handleAlert, listAlert, listTask, submitManual } from '@/api/followup';
 import FormRenderer from '../components/FormRenderer.vue';
+import { parseJsonSafe } from '../components/json';
 
 const tab = ref('alert');
 const loading = ref(false);
@@ -127,7 +128,7 @@ const rendererRef = ref<InstanceType<typeof FormRenderer>>();
 const manual = reactive<any>({ visible: false, task: null, items: [], values: {} });
 const openManual = async (t: any) => {
   const f = (await getForm(t.formId)).data;
-  Object.assign(manual, { visible: true, task: t, items: JSON.parse(f.items || '[]'), values: {} });
+  Object.assign(manual, { visible: true, task: t, items: parseJsonSafe(f.items, []), values: {} });
 };
 const submitManualForm = async () => {
   const missing = rendererRef.value?.validate();

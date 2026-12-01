@@ -312,6 +312,45 @@
             </el-col>
           </el-row>
         </el-tab-pane>
+        <el-tab-pane label="总分分级" name="score">
+          <el-alert
+            type="info"
+            :closable="false"
+            class="mb-2"
+            title="量表总分落在某区间时给出分级名称；设置了异常级别的区间会自动生成预警工单（如 PHQ-9 ≥10）。总分 = 开启“计入总分”的题目分值之和。"
+          />
+          <el-table :data="scoreRules" size="small" border style="max-width: 900px">
+            <el-table-column label="最小分" width="110">
+              <template #default="{ row }">
+                <el-input-number v-model="row.min" size="small" :controls="false" style="width: 90px" />
+              </template>
+            </el-table-column>
+            <el-table-column label="最大分" width="110">
+              <template #default="{ row }">
+                <el-input-number v-model="row.max" size="small" :controls="false" style="width: 90px" />
+              </template>
+            </el-table-column>
+            <el-table-column label="分级名称" width="160">
+              <template #default="{ row }"><el-input v-model="row.label" size="small" /></template>
+            </el-table-column>
+            <el-table-column label="异常级别" width="120">
+              <template #default="{ row }">
+                <el-select v-model="row.level" size="small" clearable placeholder="正常">
+                  <el-option v-for="l in LEVELS" :key="l" :label="l" :value="l" />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column label="建议处置" min-width="220">
+              <template #default="{ row }"><el-input v-model="row.tip" size="small" /></template>
+            </el-table-column>
+            <el-table-column width="50">
+              <template #default="{ $index }">
+                <el-button link type="danger" icon="Delete" @click="scoreRules.splice($index, 1)" />
+              </template>
+            </el-table-column>
+          </el-table>
+          <el-button class="mt-2" size="small" icon="Plus" @click="scoreRules.push({ label: '' })">添加分级</el-button>
+        </el-tab-pane>
         <el-tab-pane label="问卷预览" name="preview">
           <div class="preview"><form-renderer v-model="previewValues" :items="items" /></div>
         </el-tab-pane>
@@ -336,6 +375,7 @@ import { useLoading } from '@/hooks/async/useLoading';
 import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
 import FormRenderer from '../components/FormRenderer.vue';
+import { parseJsonSafe } from '../components/json';
 
 const { fu_form_type } = toRefs<any>(useDict('fu_form_type'));
 const TYPES = [
@@ -407,6 +447,7 @@ const splitKw = (v: string) =>
     .filter(Boolean);
 
 const eduOptions = ref<any[]>([]);
+const scoreRules = ref<any[]>([]);
 const openDesigner = async (row?: Partial<FormVO>) => {
   if (!eduOptions.value.length) eduOptions.value = (await educationOptions()).data;
   if (row) {
@@ -415,10 +456,11 @@ const openDesigner = async (row?: Partial<FormVO>) => {
     form.value = { formType: 'FOLLOWUP', status: '0' };
   }
   // 后端缺省 required=true，这里显式补齐以便开关正确显示
-  items.value = (JSON.parse(form.value.items || '[]') as FormItem[]).map(it => ({
+  items.value = (parseJsonSafe(form.value.items, []) as FormItem[]).map(it => ({
     ...it,
     required: it.required !== false
   }));
+  scoreRules.value = parseJsonSafe(form.value.scoreRules, []);
   current.value = 0;
   designer.tab = 'design';
   designer.visible = true;
@@ -461,7 +503,9 @@ const move = (i: number, d: number) => {
 };
 const applyJson = () => {
   try {
-    items.value = JSON.parse(jsonText.value);
+    const parsed = parseJsonSafe<FormItem[] | null>(jsonText.value, null);
+    if (!Array.isArray(parsed)) throw new Error('应为题目数组');
+    items.value = parsed;
     current.value = 0;
     modal.msgSuccess('已应用');
   } catch (e: any) {
@@ -480,6 +524,7 @@ const save = async () => {
       JSON.parse(JSON.stringify(it, (_k, v) => (v === '' || v === null ? undefined : v)))
     );
     form.value.items = JSON.stringify(clean);
+    form.value.scoreRules = scoreRules.value.length ? JSON.stringify(scoreRules.value) : '';
     if (form.value.id) {
       await updateForm(form.value);
     } else {

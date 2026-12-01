@@ -228,6 +228,7 @@ import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
 import ChatPanel from '../components/ChatPanel.vue';
 import FormRenderer from '../components/FormRenderer.vue';
+import { parseJsonSafe } from '../components/json';
 import RecordViewer from '../components/RecordViewer.vue';
 
 const { fu_task_status, fu_channel, fu_risk_level } = toRefs<any>(
@@ -314,7 +315,7 @@ const manual = reactive<{ visible: boolean; task?: Partial<TaskVO>; items: FormI
 const openManual = async (row: Partial<TaskVO>) => {
   const form = (await getForm(row.formId)).data;
   manual.task = row;
-  manual.items = JSON.parse(form.items || '[]');
+  manual.items = parseJsonSafe(form.items, []);
   manual.values = {};
   manual.visible = true;
 };

@@ -139,6 +139,9 @@
             <el-button v-hasPermi="['followup:patient:query']" link type="primary" @click="showAppLink(row)">
               患者端
             </el-button>
+            <el-button v-hasPermi="['followup:patient:query']" link type="primary" @click="openReport(row)">
+              报告
+            </el-button>
             <el-button v-hasPermi="['followup:patient:remove']" link type="danger" @click="handleDelete(row)">
               删除
             </el-button>
@@ -245,6 +248,16 @@
           <el-col :span="12">
             <el-form-item label="出院日期" prop="dischargeDate">
               <el-date-picker v-model="form.dischargeDate" value-format="YYYY-MM-DD" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="知情同意书">
+              <file-upload
+                v-model="form.consentFile"
+                :limit="3"
+                :file-size="10"
+                :file-type="['pdf', 'jpg', 'jpeg', 'png']"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -426,6 +439,8 @@ const showAppLink = async (row: Partial<PatientVO>) => {
     { dangerouslyUseHTMLString: true }
   );
 };
+const openReport = (row: Partial<PatientVO>) =>
+  window.open(`${import.meta.env.BASE_URL}fu/report/${row.id}`.replace('//', '/'), '_blank');
 const genderText = (g?: string) => ({ '0': '男', '1': '女' })[g || ''] || '-';
 
 const getList = async () => {

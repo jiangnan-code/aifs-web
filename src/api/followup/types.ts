@@ -105,6 +105,7 @@ export interface PatientVO {
   doctorName?: string;
   source?: string;
   researchConsent?: string;
+  consentFile?: string;
   optOut?: string;
   cohortTags?: string;
   status?: string;
@@ -133,6 +134,7 @@ export interface FormVO {
   openingText?: string;
   closingText?: string;
   items: string;
+  scoreRules?: string;
   version?: number;
   status?: string;
   remark?: string;

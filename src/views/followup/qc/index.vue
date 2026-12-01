@@ -148,6 +148,7 @@
 <script setup name="FollowupQc" lang="ts">
 import { getForm, getRecord, listQc, qcStats, reviewQc, sampleQc } from '@/api/followup';
 import modal from '@/plugins/modal';
+import { parseJsonSafe } from '../components/json';
 
 const stats = ref<any>({});
 const list = ref<any[]>([]);
@@ -183,7 +184,7 @@ const readonly = computed(() => review.row?.status === 'DONE');
 const openReview = async (row: any) => {
   const record = (await getRecord(row.recordId)).data;
   const form = (await getForm(record.formId)).data;
-  const items = JSON.parse(form.items || '[]');
+  const items = parseJsonSafe(form.items, []);
   const answers = JSON.parse(record.answers || '{}');
   const prev: any[] = row.detail ? JSON.parse(row.detail) : [];
   rows.value = items
