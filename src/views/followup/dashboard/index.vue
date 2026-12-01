@@ -2,11 +2,32 @@
   <div class="p-2 app-container fu-dashboard">
     <div class="toolbar">
       <h3>AI 随访运营看板</h3>
-      <el-radio-group v-model="days" size="small" @change="load">
-        <el-radio-button :value="7">近 7 天</el-radio-button>
-        <el-radio-button :value="30">近 30 天</el-radio-button>
-        <el-radio-button :value="90">近 90 天</el-radio-button>
-      </el-radio-group>
+      <div class="filters">
+        <el-select
+          v-model="orgName"
+          clearable
+          placeholder="全部机构（医共体）"
+          size="small"
+          style="width: 180px"
+          @change="load"
+        >
+          <el-option v-for="o in orgList" :key="o" :label="o" :value="o" />
+        </el-select>
+        <el-date-picker
+          v-model="reportMonth"
+          type="month"
+          value-format="YYYY-MM"
+          size="small"
+          style="width: 120px"
+          :clearable="false"
+        />
+        <el-button size="small" icon="Download" @click="exportReport">导出月报</el-button>
+        <el-radio-group v-model="days" size="small" @change="load">
+          <el-radio-button :value="7">近 7 天</el-radio-button>
+          <el-radio-button :value="30">近 30 天</el-radio-button>
+          <el-radio-button :value="90">近 90 天</el-radio-button>
+        </el-radio-group>
+      </div>
     </div>
     <el-row v-loading="loading" :gutter="12">
       <el-col v-for="k in kpis" :key="k.key" :lg="4" :md="8" :sm="12" :xs="12">
@@ -29,6 +50,21 @@
       </el-col>
     </el-row>
     <el-row :gutter="12" class="mt-3">
+      <el-col v-if="data?.orgs?.length > 1 && !orgName" :span="24" class="mb-3">
+        <el-card shadow="hover" header="医共体成员院随访覆盖率（由低到高）">
+          <el-table :data="data.orgs" size="small">
+            <el-table-column label="机构" prop="orgName" />
+            <el-table-column label="应访" prop="due" width="80" />
+            <el-table-column label="完成" prop="completed" width="80" />
+            <el-table-column label="覆盖率" width="220">
+              <template #default="{ row }">
+                <el-progress :percentage="row.coverageRate" :status="row.coverageRate >= 75 ? 'success' : 'warning'" />
+              </template>
+            </el-table-column>
+            <el-table-column label="异常" prop="abnormal" width="80" />
+          </el-table>
+        </el-card>
+      </el-col>
       <el-col :lg="12" :xs="24">
         <el-card shadow="hover" header="科室随访覆盖率">
           <el-table :data="data?.depts || []" size="small" max-height="300">
@@ -56,9 +92,15 @@
 
 <script setup name="FollowupDashboard" lang="ts">
 import * as echarts from 'echarts';
-import { dashboard } from '@/api/followup';
+import { dashboardByOrg } from '@/api/followup';
+import { download } from '@/utils/request';
 
 const days = ref(30);
+const orgName = ref<string>();
+const orgList = ref<string[]>([]);
+const reportMonth = ref(new Date().toISOString().slice(0, 7));
+const exportReport = () =>
+  download('/followup/stats/report/export', { month: reportMonth.value }, `随访月报_${reportMonth.value}.csv`);
 const loading = ref(false);
 const data = ref<any>();
 const trendRef = ref<HTMLElement>();
@@ -143,6 +185,7 @@ const pie = (el: HTMLElement | undefined, map: Record<string, number>, colors?: 
     series: [
       {
         type: 'pie',
+        label: { show: false },
         radius: ['40%', '68%'],
         center: ['50%', '45%'],
         data: Object.entries(map || {}).map(([k, v]) => ({
@@ -188,7 +231,8 @@ const render = () => {
 const load = async () => {
   loading.value = true;
   try {
-    data.value = (await dashboard(days.value)).data;
+    data.value = (await dashboardByOrg(days.value, orgName.value || undefined)).data;
+    if (!orgName.value) orgList.value = (data.value.orgs || []).map((o: any) => o.orgName);
     await nextTick();
     render();
   } finally {
@@ -207,8 +251,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;

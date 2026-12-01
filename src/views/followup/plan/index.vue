@@ -49,7 +49,7 @@
       />
     </el-card>
 
-    <el-dialog v-model="visible" :title="form.id ? '修改随访计划' : '新建随访计划'" width="960px" append-to-body>
+    <el-dialog v-model="visible" :title="form.id ? '修改随访计划' : '新建随访计划'" width="1280px" append-to-body>
       <el-form :model="form" label-width="100px">
         <el-row :gutter="12">
           <el-col :span="12">
@@ -108,10 +108,23 @@
               />
             </template>
           </el-table-column>
-          <el-table-column label="表单" min-width="200">
+          <el-table-column label="表单 / 提醒内容" min-width="220">
             <template #default="{ row }">
-              <el-select v-model="row.formId" size="small">
+              <el-input
+                v-if="row.channel === 'REMIND'"
+                v-model="row.message"
+                size="small"
+                placeholder="如：{name}您好，请于本周回{dept}复诊"
+              />
+              <el-select v-else v-model="row.formId" size="small">
                 <el-option v-for="f in forms" :key="f.id" :label="f.formName" :value="f.id" />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="完成后推送宣教" width="160">
+            <template #default="{ row }">
+              <el-select v-model="row.educationIds" size="small" multiple collapse-tags clearable placeholder="无">
+                <el-option v-for="e in eduOptions" :key="e.id" :label="e.title" :value="e.id" />
               </el-select>
             </template>
           </el-table-column>
@@ -121,6 +134,7 @@
                 <el-option label="AI 电话" value="AI_CALL" />
                 <el-option label="短信自填" value="SMS_FORM" />
                 <el-option label="人工" value="MANUAL" />
+                <el-option label="仅提醒" value="REMIND" />
               </el-select>
             </template>
           </el-table-column>
@@ -147,7 +161,7 @@
 
 <script setup name="FollowupPlan" lang="ts">
 import type { FormVO, PlanForm, PlanNode, PlanQuery, PlanVO } from '@/api/followup/types';
-import { addPlan, delPlan, formOptions, getPlan, listPlan, updatePlan } from '@/api/followup';
+import { addPlan, delPlan, educationOptions, formOptions, getPlan, listPlan, updatePlan } from '@/api/followup';
 import { useLoading } from '@/hooks/async/useLoading';
 import modal from '@/plugins/modal';
 
@@ -168,7 +182,7 @@ const parseNodes = (s: string): PlanNode[] => {
     return [];
   }
 };
-const channelText = (c: string) => ({ AI_CALL: 'AI电话', SMS_FORM: '短信', MANUAL: '人工' })[c] || c;
+const channelText = (c: string) => ({ AI_CALL: 'AI电话', SMS_FORM: '短信', MANUAL: '人工', REMIND: '提醒' })[c] || c;
 
 const getList = async () => {
   await withLoading(async () => {
@@ -177,8 +191,10 @@ const getList = async () => {
     total.value = res.data?.total;
   });
 };
+const eduOptions = ref<any[]>([]);
 const open = async (row?: Partial<PlanVO>) => {
   forms.value = (await formOptions()).data;
+  eduOptions.value = (await educationOptions()).data;
   form.value = row ? { ...(await getPlan(row.id)).data } : { autoEnroll: 'Y', status: '0' };
   nodes.value = parseNodes(form.value.nodes || '');
   visible.value = true;

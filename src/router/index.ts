@@ -49,6 +49,12 @@ export const constantRoutes: RouteRecordRaw[] = [
     hidden: true
   },
   {
+    // AI 随访：健康宣教阅读页（免登录）
+    path: '/fu/edu/:token',
+    component: () => import('@/views/followup/edu/index.vue'),
+    hidden: true
+  },
+  {
     path: '/login',
     component: () => import('@/views/login.vue'),
     hidden: true

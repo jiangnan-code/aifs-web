@@ -95,7 +95,7 @@
         <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip />
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
-            <template v-if="isOpen(row)">
+            <template v-if="isOpen(row) && row.channel !== 'REMIND'">
               <el-button v-hasPermi="['followup:task:edit']" link type="primary" @click="openChat(row)">
                 网页对话
               </el-button>

@@ -8,6 +8,14 @@
         <el-form-item label="住院号" prop="patientNo">
           <el-input v-model="queryParams.patientNo" placeholder="住院号" clearable @keyup.enter="handleQuery" />
         </el-form-item>
+        <el-form-item label="机构" prop="orgName">
+          <el-input
+            v-model="queryParams.orgName"
+            placeholder="医共体成员院/院区"
+            clearable
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
         <el-form-item label="科室" prop="deptName">
           <el-input v-model="queryParams.deptName" placeholder="出院科室" clearable @keyup.enter="handleQuery" />
         </el-form-item>
@@ -67,6 +75,21 @@
               删除
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-upload
+              v-hasPermi="['followup:patient:add']"
+              :show-file-list="false"
+              accept=".xlsx,.xls"
+              :http-request="doImport"
+            >
+              <el-button type="info" plain icon="Upload">Excel 导入</el-button>
+            </el-upload>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button v-hasPermi="['followup:patient:add']" link type="primary" @click="downloadTemplate">
+              下载导入模板
+            </el-button>
+          </el-col>
           <right-toolbar v-model:show-search="showSearch" @query-table="getList" />
         </el-row>
       </template>
@@ -81,7 +104,12 @@
           <template #default="{ row }">{{ genderText(row.gender) }} / {{ row.age ?? '-' }}</template>
         </el-table-column>
         <el-table-column label="住院号" prop="patientNo" width="120" />
-        <el-table-column label="科室" prop="deptName" width="110" />
+        <el-table-column label="机构/科室" width="150" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.orgName ? row.orgName + ' · ' : '' }}{{ row.deptName }}</template>
+        </el-table-column>
+        <el-table-column label="电话" width="120">
+          <template #default="{ row }">{{ maskPhone(row.phone) }}</template>
+        </el-table-column>
         <el-table-column label="诊断" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">{{ row.diagCode }} {{ row.diagName }}</template>
         </el-table-column>
@@ -152,6 +180,11 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="家属电话" prop="contactPhone"><el-input v-model="form.contactPhone" /></el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="机构/院区" prop="orgName">
+              <el-input v-model="form.orgName" placeholder="医共体成员院，单院可不填" />
+            </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="出院科室" prop="deptName"><el-input v-model="form.deptName" /></el-form-item>
@@ -284,7 +317,8 @@ import {
   listPatient,
   listTask,
   planOptions,
-  updatePatient
+  updatePatient,
+  importPatients
 } from '@/api/followup';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
@@ -293,6 +327,7 @@ import { useSearchToggle } from '@/hooks/form/useSearchToggle';
 import { useTableSelection } from '@/hooks/table/useTableSelection';
 import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
+import { download } from '@/utils/request';
 import RecordViewer from '../components/RecordViewer.vue';
 
 const { fu_risk_level, fu_patient_status, fu_task_status, fu_channel } = toRefs<any>(
@@ -332,6 +367,19 @@ const {
   initialFormData: initFormData
 });
 
+// 导入错误含 Excel 原始内容，渲染为 HTML 前必须转义
+const escapeHtml = (s: string) =>
+  String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const maskPhone = (p?: string) => (p && p.length >= 7 ? p.slice(0, 3) + '****' + p.slice(-4) : p || '-');
+const downloadTemplate = () => download('/followup/patient/importTemplate', {}, '出院患者导入模板.xlsx');
+const doImport = async (opt: any) => {
+  const r = (await importPatients(opt.file)).data;
+  const msg =
+    `新增 ${r.created} 人，更新 ${r.updated} 人，自动生成随访任务 ${r.tasks} 个` +
+    (r.errors?.length ? `<br/>失败 ${r.errors.length} 行：<br/>` + r.errors.map(escapeHtml).join('<br/>') : '');
+  ElMessageBox.alert(msg, '导入结果', { dangerouslyUseHTMLString: true });
+  getList();
+};
 const genderText = (g?: string) => ({ '0': '男', '1': '女' })[g || ''] || '-';
 
 const getList = async () => {

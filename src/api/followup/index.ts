@@ -126,3 +126,48 @@ export const publicSubmit = (token: string, values: Record<string, any>): AxiosP
     data: values,
     headers: { isToken: false, repeatSubmit: false }
   });
+
+// ---------------------------------------------------------------- 宣教
+export const listEducation = (query?: any): AxiosPromise<PageResult<any>> =>
+  request({ url: '/followup/education/list', method: 'get', params: query });
+export const educationOptions = (): AxiosPromise<any[]> =>
+  request({ url: '/followup/education/options', method: 'get' });
+export const getEducation = (id: string | number): AxiosPromise<any> =>
+  request({ url: '/followup/education/' + id, method: 'get' });
+export const addEducation = (data: any) => request({ url: '/followup/education', method: 'post', data });
+export const updateEducation = (data: any) => request({ url: '/followup/education', method: 'put', data });
+export const delEducation = (ids: string | number | Array<string | number>) =>
+  request({ url: '/followup/education/' + ids, method: 'delete' });
+export const pushEducation = (patientIds: Array<string | number>, educationIds: Array<string | number>) =>
+  request({ url: '/followup/education/push', method: 'post', data: { patientIds, educationIds } });
+export const educationRecords = (query: any): AxiosPromise<PageResult<any>> =>
+  request({ url: '/followup/education/records', method: 'get', params: query });
+export const educationStats = (): AxiosPromise<any[]> => request({ url: '/followup/education/stats', method: 'get' });
+export const publicEducation = (token: string): AxiosPromise<any> =>
+  request({ url: `/followup/public/edu/${token}`, method: 'get', headers: { isToken: false } });
+
+// ---------------------------------------------------------------- 质控
+export const listQc = (query: any): AxiosPromise<PageResult<any>> =>
+  request({ url: '/followup/qc/list', method: 'get', params: query });
+export const qcStats = (): AxiosPromise<any> => request({ url: '/followup/qc/stats', method: 'get' });
+export const sampleQc = (size: number, days: number) =>
+  request({ url: '/followup/qc/sample', method: 'post', params: { size, days } });
+export const reviewQc = (id: string | number, data: any) => request({ url: `/followup/qc/${id}`, method: 'put', data });
+
+// ---------------------------------------------------------------- 满意度 / 报表
+export const satisfactionStats = (days = 30): AxiosPromise<any> =>
+  request({ url: '/followup/stats/satisfaction', method: 'get', params: { days } });
+export const dashboardByOrg = (days: number, orgName?: string): AxiosPromise<any> =>
+  request({ url: '/followup/stats/dashboard', method: 'get', params: { days, orgName } });
+export const importPatients = (file: File): AxiosPromise<any> => {
+  const fd = new FormData();
+  fd.append('file', file);
+  return request({
+    url: '/followup/patient/import',
+    method: 'post',
+    data: fd,
+    headers: { 'Content-Type': 'multipart/form-data', repeatSubmit: false }
+  });
+};
+export const fhirBundle = (planId: string | number, includeAll: boolean): AxiosPromise<any> =>
+  request({ url: '/followup/fhir/Bundle', method: 'get', params: { planId, includeAll } });

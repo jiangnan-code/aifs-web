@@ -35,6 +35,9 @@
           >
             导出变量字典
           </el-button>
+          <el-button v-hasPermi="['followup:research:export']" icon="Share" :disabled="!planId" @click="exportFhir">
+            FHIR Bundle
+          </el-button>
         </el-form-item>
         <el-form-item>
           <el-checkbox v-model="includeAll">包含未签署科研知情同意的患者</el-checkbox>
@@ -165,7 +168,7 @@
 
 <script setup name="FollowupResearch" lang="ts">
 import type { PlanVO } from '@/api/followup/types';
-import { planOptions, researchCodebook, researchOverview, researchPreview } from '@/api/followup';
+import { fhirBundle, planOptions, researchCodebook, researchOverview, researchPreview } from '@/api/followup';
 import { download } from '@/utils/request';
 
 const plans = ref<PlanVO[]>([]);
@@ -197,6 +200,15 @@ const exportData = (format: string) =>
     { planId: planId.value, format, includeAll: includeAll.value },
     `followup_${format}_${Date.now()}.csv`
   );
+const exportFhir = async () => {
+  const b = (await fhirBundle(planId.value!, includeAll.value)) as any;
+  const blob = new Blob([JSON.stringify(b.data ?? b, null, 2)], { type: 'application/fhir+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `followup_fhir_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
 const exportCodebook = () =>
   download('/followup/research/codebook/export', { planId: planId.value }, `codebook_${Date.now()}.csv`);
 

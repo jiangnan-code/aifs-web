@@ -249,6 +249,20 @@
                     <el-table-column label="异常提示" min-width="160">
                       <template #default="{ row }"><el-input v-model="row.tip" size="small" /></template>
                     </el-table-column>
+                    <el-table-column label="推送宣教" width="150">
+                      <template #default="{ row }">
+                        <el-select
+                          v-model="row.educationIds"
+                          size="small"
+                          multiple
+                          collapse-tags
+                          clearable
+                          placeholder="无"
+                        >
+                          <el-option v-for="e in eduOptions" :key="e.id" :label="e.title" :value="e.id" />
+                        </el-select>
+                      </template>
+                    </el-table-column>
                     <el-table-column label="跳转到" width="120">
                       <template #default="{ row }">
                         <el-select v-model="row.jump" size="small" clearable>
@@ -317,7 +331,7 @@
 
 <script setup name="FollowupForm" lang="ts">
 import type { FormForm, FormItem, FormOption, FormQuery, FormVO } from '@/api/followup/types';
-import { addForm, delForm, getForm, listForm, updateForm } from '@/api/followup';
+import { addForm, delForm, educationOptions, getForm, listForm, updateForm } from '@/api/followup';
 import { useLoading } from '@/hooks/async/useLoading';
 import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
@@ -392,7 +406,9 @@ const splitKw = (v: string) =>
     .map(s => s.trim())
     .filter(Boolean);
 
+const eduOptions = ref<any[]>([]);
 const openDesigner = async (row?: Partial<FormVO>) => {
+  if (!eduOptions.value.length) eduOptions.value = (await educationOptions()).data;
   if (row) {
     form.value = { ...(await getForm(row.id)).data };
   } else {

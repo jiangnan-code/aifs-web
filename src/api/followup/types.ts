@@ -8,6 +8,7 @@ export interface FormOption {
   abnormal?: string;
   tip?: string;
   jump?: string;
+  educationIds?: Array<string | number>;
 }
 
 export type ItemType = 'SINGLE' | 'MULTI' | 'NUMBER' | 'TEXT' | 'YESNO' | 'SCALE';
@@ -39,6 +40,8 @@ export interface PlanNode {
   windowDays?: number;
   formId?: string | number;
   channel: string;
+  message?: string;
+  educationIds?: Array<string | number>;
 }
 
 export interface Answer {
@@ -85,6 +88,7 @@ export interface PatientVO {
   age?: number;
   phone?: string;
   contactPhone?: string;
+  orgName?: string;
   deptName?: string;
   diagCode?: string;
   diagName?: string;
@@ -105,6 +109,7 @@ export type PatientForm = Partial<PatientVO>;
 export interface PatientQuery extends PageQuery {
   patientName?: string;
   patientNo?: string;
+  orgName?: string;
   deptName?: string;
   diagCode?: string;
   status?: string;
@@ -153,6 +158,7 @@ export interface TaskVO {
   id: string | number;
   patientId: string | number;
   patientName: string;
+  orgName?: string;
   deptName?: string;
   diagName?: string;
   planId?: string | number;
@@ -175,6 +181,7 @@ export type TaskForm = Partial<TaskVO>;
 export interface TaskQuery extends PageQuery {
   patientId?: string | number;
   patientName?: string;
+  orgName?: string;
   deptName?: string;
   status?: string;
   channel?: string;
@@ -208,6 +215,7 @@ export interface AlertVO {
   id: string | number;
   patientId?: string | number;
   patientName?: string;
+  orgName?: string;
   deptName?: string;
   taskId?: string | number;
   recordId?: string | number;
@@ -226,6 +234,7 @@ export interface AlertVO {
 }
 export interface AlertQuery extends PageQuery {
   patientName?: string;
+  orgName?: string;
   deptName?: string;
   alertLevel?: string;
   alertType?: string;
