@@ -239,6 +239,7 @@ export interface AlertVO {
   handlerName?: string;
   handleTime?: string;
   handleResult?: string;
+  mergedCount?: number;
   createTime?: string;
 }
 export interface AlertQuery extends PageQuery {

@@ -46,7 +46,14 @@
         </el-table-column>
         <el-table-column label="患者" prop="patientName" width="90" />
         <el-table-column label="科室" prop="deptName" width="100" show-overflow-tooltip />
-        <el-table-column label="异常描述" prop="content" min-width="200" show-overflow-tooltip />
+        <el-table-column label="异常描述" min-width="220" show-overflow-tooltip>
+          <template #default="{ row }">
+            <el-tag v-if="row.mergedCount > 1" size="small" type="warning" class="mr-1">
+              合并 {{ row.mergedCount }} 条
+            </el-tag>
+            {{ row.content }}
+          </template>
+        </el-table-column>
         <el-table-column label="患者原话" prop="evidence" min-width="160" show-overflow-tooltip />
         <el-table-column label="建议处置" prop="suggestion" min-width="160" show-overflow-tooltip />
         <el-table-column label="处置时限" width="150">
