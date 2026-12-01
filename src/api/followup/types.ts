@@ -36,7 +36,10 @@ export interface FormItem {
 export interface PlanNode {
   name: string;
   timepoint: string;
-  offsetDays: number;
+  offsetDays?: number;
+  anchor?: string;
+  offsetHours?: number;
+  windowHours?: number;
   windowDays?: number;
   formId?: string | number;
   channel: string;
@@ -93,6 +96,10 @@ export interface PatientVO {
   diagCode?: string;
   diagName?: string;
   operationName?: string;
+  surgeryType?: string;
+  surgeryTime?: string;
+  studyGroup?: string;
+  appToken?: string;
   admissionDate?: string;
   dischargeDate?: string;
   doctorName?: string;

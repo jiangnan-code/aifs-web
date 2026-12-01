@@ -55,6 +55,18 @@ export const constantRoutes: RouteRecordRaw[] = [
     hidden: true
   },
   {
+    // AI 随访：医护移动工作台（需登录，无侧边栏，适配手机 / 企业微信内打开）
+    path: '/fu/m',
+    component: () => import('@/views/followup/mobile/index.vue'),
+    hidden: true
+  },
+  {
+    // AI 随访：患者端健康教育智能体（免登录，令牌访问；配置为公众号菜单 / 模板消息链接）
+    path: '/fu/app/:token',
+    component: () => import('@/views/followup/app/index.vue'),
+    hidden: true
+  },
+  {
     path: '/login',
     component: () => import('@/views/login.vue'),
     hidden: true

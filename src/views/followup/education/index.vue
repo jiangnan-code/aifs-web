@@ -41,6 +41,9 @@
         <el-table v-loading="loading" :data="list" border>
           <el-table-column label="标题" prop="title" min-width="220" />
           <el-table-column label="分类" prop="category" width="100" />
+          <el-table-column label="PMT 维度" width="100">
+            <template #default="{ row }"><dict-tag :options="fu_pmt_dimension" :value="row.pmtDimension" /></template>
+          </el-table-column>
           <el-table-column label="适用诊断" prop="diagCodes" width="130" />
           <el-table-column label="摘要" prop="summary" min-width="240" show-overflow-tooltip />
           <el-table-column label="状态" width="80" align="center">
@@ -133,6 +136,48 @@
               <el-switch v-model="form.status" active-value="0" inactive-value="1" />
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item label="PMT 维度">
+              <el-select v-model="form.pmtDimension" clearable placeholder="非 PMT 内容可不选">
+                <el-option v-for="d in fu_pmt_dimension" :key="d.value" :label="d.label" :value="d.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="内容形式">
+              <el-select v-model="form.contentType">
+                <el-option label="图文" value="ARTICLE" />
+                <el-option label="短视频" value="VIDEO" />
+                <el-option label="案例故事" value="STORY" />
+                <el-option label="问答" value="QA" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="围术期阶段">
+              <el-select v-model="form.phase" clearable>
+                <el-option label="术前" value="PRE" />
+                <el-option label="术后" value="POST" />
+                <el-option label="全程" value="ALL" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="适用手术">
+              <el-input v-model="form.surgeryTypes" placeholder="如 骨科，空=通用" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="推送窗口">
+              <el-input-number v-model="form.dayFrom" size="small" controls-position="right" style="width: 80px" />
+              ~
+              <el-input-number v-model="form.dayTo" size="small" controls-position="right" style="width: 80px" />
+              天
+            </el-form-item>
+          </el-col>
+          <el-col v-if="form.contentType === 'VIDEO'" :span="8">
+            <el-form-item label="视频地址"><el-input v-model="form.mediaUrl" /></el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="摘要">
               <el-input v-model="form.summary" maxlength="200" show-word-limit />
@@ -209,7 +254,7 @@ import { useLoading } from '@/hooks/async/useLoading';
 import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
 
-const { fu_edu_category } = toRefs<any>(useDict('fu_edu_category'));
+const { fu_edu_category, fu_pmt_dimension } = toRefs<any>(useDict('fu_edu_category', 'fu_pmt_dimension'));
 const tab = ref('lib');
 const list = ref<any[]>([]);
 const total = ref(0);
@@ -239,7 +284,9 @@ watch(tab, async t => {
 const edit = reactive({ visible: false });
 const form = ref<any>({});
 const openEdit = async (row?: any) => {
-  form.value = row ? { ...(await getEducation(row.id)).data } : { status: '0', category: '疾病知识' };
+  form.value = row
+    ? { ...(await getEducation(row.id)).data }
+    : { status: '0', category: '疾病知识', contentType: 'ARTICLE' };
   edit.visible = true;
 };
 const save = async () => {

@@ -35,6 +35,16 @@
           >
             导出变量字典
           </el-button>
+          <el-dropdown v-hasPermi="['followup:research:export']" class="ml-2 mr-2" @command="exportAgent">
+            <el-button icon="Download">智能体干预数据</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="checkin">疼痛 / 用药 / 锻炼 / 情绪打卡</el-dropdown-item>
+                <el-dropdown-item command="chat">智能问答记录</el-dropdown-item>
+                <el-dropdown-item command="reading">宣教阅读记录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
           <el-button v-hasPermi="['followup:research:export']" icon="Share" :disabled="!planId" @click="exportFhir">
             FHIR Bundle
           </el-button>
@@ -209,6 +219,12 @@ const exportFhir = async () => {
   a.click();
   URL.revokeObjectURL(a.href);
 };
+const exportAgent = (kind: string) =>
+  download(
+    '/followup/research/agent/export',
+    { kind, includeAll: includeAll.value },
+    `agent_${kind}_${Date.now()}.csv`
+  );
 const exportCodebook = () =>
   download('/followup/research/codebook/export', { planId: planId.value }, `codebook_${Date.now()}.csv`);
 

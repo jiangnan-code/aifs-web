@@ -86,15 +86,28 @@
               <el-input v-model="row.timepoint" size="small" placeholder="D7 / M1" />
             </template>
           </el-table-column>
-          <el-table-column label="出院后天数" width="110">
+          <el-table-column label="时间锚点" width="210">
             <template #default="{ row }">
+              <el-select v-model="row.anchor" size="small" style="width: 90px">
+                <el-option label="出院后" value="DISCHARGE" />
+                <el-option label="手术后" value="SURGERY" />
+              </el-select>
               <el-input-number
+                v-if="row.anchor === 'SURGERY'"
+                v-model="row.offsetHours"
+                size="small"
+                controls-position="right"
+                style="width: 90px"
+              />
+              <el-input-number
+                v-else
                 v-model="row.offsetDays"
                 :min="0"
                 size="small"
                 controls-position="right"
                 style="width: 90px"
               />
+              {{ row.anchor === 'SURGERY' ? '时' : '天' }}
             </template>
           </el-table-column>
           <el-table-column label="时间窗(天)" width="110">
@@ -196,7 +209,7 @@ const open = async (row?: Partial<PlanVO>) => {
   forms.value = (await formOptions()).data;
   eduOptions.value = (await educationOptions()).data;
   form.value = row ? { ...(await getPlan(row.id)).data } : { autoEnroll: 'Y', status: '0' };
-  nodes.value = parseNodes(form.value.nodes || '');
+  nodes.value = parseNodes(form.value.nodes || '').map(n => ({ ...n, anchor: (n as any).anchor || 'DISCHARGE' }));
   visible.value = true;
 };
 const addNode = () => {

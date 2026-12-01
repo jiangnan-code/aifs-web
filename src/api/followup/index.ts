@@ -171,3 +171,25 @@ export const importPatients = (file: File): AxiosPromise<any> => {
 };
 export const fhirBundle = (planId: string | number, includeAll: boolean): AxiosPromise<any> =>
   request({ url: '/followup/fhir/Bundle', method: 'get', params: { planId, includeAll } });
+
+// ---------------------------------------------------------------- 患者端智能体（免登录，令牌访问）
+const pub = { isToken: false, repeatSubmit: false } as any;
+export const appHome = (token: string): AxiosPromise<any> =>
+  request({ url: `/followup/public/app/${token}`, method: 'get', headers: pub });
+export const appAsk = (token: string, question: string): AxiosPromise<any> =>
+  request({ url: `/followup/public/app/${token}/ask`, method: 'post', data: { question }, headers: pub });
+export const appFeedback = (token: string, logId: string | number, helpful: boolean) =>
+  request({
+    url: `/followup/public/app/${token}/feedback/${logId}`,
+    method: 'post',
+    params: { helpful },
+    headers: pub
+  });
+export const appArticle = (token: string, id: string | number): AxiosPromise<any> =>
+  request({ url: `/followup/public/app/${token}/article/${id}`, method: 'get', headers: pub });
+export const appCheckin = (token: string, data: any): AxiosPromise<any> =>
+  request({ url: `/followup/public/app/${token}/checkin`, method: 'post', data, headers: pub });
+export const appSupport = (token: string): AxiosPromise<any[]> =>
+  request({ url: `/followup/public/app/${token}/support`, method: 'get', headers: pub });
+export const patientAppLink = (id: string | number): AxiosPromise<string> =>
+  request({ url: `/followup/patient/${id}/appLink`, method: 'get' });

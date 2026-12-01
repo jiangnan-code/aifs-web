@@ -136,6 +136,9 @@
             <el-button v-hasPermi="['followup:patient:edit']" link type="primary" @click="openEnroll(row)">
               入组
             </el-button>
+            <el-button v-hasPermi="['followup:patient:query']" link type="primary" @click="showAppLink(row)">
+              患者端
+            </el-button>
             <el-button v-hasPermi="['followup:patient:remove']" link type="danger" @click="handleDelete(row)">
               删除
             </el-button>
@@ -200,9 +203,38 @@
           <el-col :span="12">
             <el-form-item label="诊断名称" prop="diagName"><el-input v-model="form.diagName" /></el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="手术/操作" prop="operationName">
               <el-input v-model="form.operationName" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="手术类型" prop="surgeryType">
+              <el-select v-model="form.surgeryType" filterable allow-create clearable placeholder="用于个性化宣教">
+                <el-option
+                  v-for="t in ['骨科', '普外', '胸外', '妇科', '泌尿', '神经外科', '心外']"
+                  :key="t"
+                  :label="t"
+                  :value="t"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="手术时间" prop="surgeryTime">
+              <el-date-picker
+                v-model="form.surgeryTime"
+                type="datetime"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="研究分组" prop="studyGroup">
+              <el-select v-model="form.studyGroup" clearable placeholder="非研究对象不选">
+                <el-option v-for="d in fu_study_group" :key="d.value" :label="d.label" :value="d.value" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -318,7 +350,8 @@ import {
   listTask,
   planOptions,
   updatePatient,
-  importPatients
+  importPatients,
+  patientAppLink
 } from '@/api/followup';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
@@ -330,8 +363,8 @@ import { useDict } from '@/utils/dict';
 import { download } from '@/utils/request';
 import RecordViewer from '../components/RecordViewer.vue';
 
-const { fu_risk_level, fu_patient_status, fu_task_status, fu_channel } = toRefs<any>(
-  useDict('fu_risk_level', 'fu_patient_status', 'fu_task_status', 'fu_channel')
+const { fu_risk_level, fu_patient_status, fu_task_status, fu_channel, fu_study_group } = toRefs<any>(
+  useDict('fu_risk_level', 'fu_patient_status', 'fu_task_status', 'fu_channel', 'fu_study_group')
 );
 const list = ref<PatientVO[]>([]);
 const total = ref(0);
@@ -379,6 +412,19 @@ const doImport = async (opt: any) => {
     (r.errors?.length ? `<br/>失败 ${r.errors.length} 行：<br/>` + r.errors.map(escapeHtml).join('<br/>') : '');
   ElMessageBox.alert(msg, '导入结果', { dangerouslyUseHTMLString: true });
   getList();
+};
+const showAppLink = async (row: Partial<PatientVO>) => {
+  const link = (await patientAppLink(row.id!)).data;
+  await navigator.clipboard?.writeText(link).catch(() => undefined);
+  ElMessageBox.alert(
+    '<p>链接已复制，可配置到公众号菜单 / 模板消息，或生成二维码贴在床旁：</p><p style="word-break:break-all"><a href="' +
+      link +
+      '" target="_blank">' +
+      link +
+      '</a></p>',
+    row.patientName + ' · 患者端智能体',
+    { dangerouslyUseHTMLString: true }
+  );
 };
 const genderText = (g?: string) => ({ '0': '男', '1': '女' })[g || ''] || '-';
 
