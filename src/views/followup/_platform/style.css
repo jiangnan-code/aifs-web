@@ -1,0 +1,4 @@
+/* 随访平台页面公共样式（原独立管理端 App.vue 全局样式，限定在 .fu-platform 内） */
+.fu-platform .page { padding: 16px; }
+.fu-platform .toolbar { margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fu-platform .hint { color: #909399; font-size: 12px; line-height: 1.4; }
