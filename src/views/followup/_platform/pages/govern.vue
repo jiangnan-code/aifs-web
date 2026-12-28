@@ -8,10 +8,10 @@
           <div class="hint">先选择项目则只列出该项目内的表单（随访数据记录在项目表单上）；不选项目则列出全部表单</div>
         </el-form-item>
         <el-form-item>
-          <el-upload v-hasPermi="'followup:govern:import'" :show-file-list="false" :http-request="doImport" accept=".xlsx,.xls" :disabled="!formId">
+          <el-upload v-hasPermi="['followup:govern:import']" :show-file-list="false" :http-request="doImport" accept=".xlsx,.xls" :disabled="!formId">
             <el-button type="primary" icon="Upload" :disabled="!formId">导入 Excel</el-button>
           </el-upload>
-          <el-button v-hasPermi="'followup:govern:export'" icon="Download" style="margin-left: 8px" :disabled="!formId" @click="doExport">导出宽表</el-button>
+          <el-button v-hasPermi="['followup:govern:export']" icon="Download" style="margin-left: 8px" :disabled="!formId" @click="doExport">导出宽表</el-button>
         </el-form-item>
         <div class="hint">导入文件表头需包含【姓名】【手机号】列（可选：身份证号、性别、出生日期、填写日期），其余列表头为表单变量编码或名称，不存在的患者会自动建档；导出为一行一次填写记录的宽表。</div>
       </el-form>

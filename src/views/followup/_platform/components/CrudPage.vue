@@ -12,9 +12,9 @@
       </el-form>
 
       <div class="toolbar">
-        <el-button v-if="!readonly" v-hasPermi="perm('add')" type="primary" plain icon="Plus" @click="openAdd">新增</el-button>
-        <el-button v-if="!readonly" v-hasPermi="perm('remove')" type="danger" plain icon="Delete" :disabled="!selection.length" @click="remove(selection)">删除</el-button>
-        <el-button v-if="!embedded" v-hasPermi="perm('export')" type="warning" plain icon="Download" @click="exportExcel">导出</el-button>
+        <el-button v-if="!readonly" v-hasPermi="[perm('add')]" type="primary" plain icon="Plus" @click="openAdd">新增</el-button>
+        <el-button v-if="!readonly" v-hasPermi="[perm('remove')]" type="danger" plain icon="Delete" :disabled="!selection.length" @click="remove(selection)">删除</el-button>
+        <el-button v-if="!embedded" v-hasPermi="[perm('export')]" type="warning" plain icon="Download" @click="exportExcel">导出</el-button>
         <slot name="toolbar" :selection="selection" :reload="getList" />
       </div>
 
@@ -32,8 +32,8 @@
         <el-table-column label="操作" :width="actionWidth" fixed="right">
           <template #default="{ row }">
             <slot name="actions" :row="row" :reload="getList" />
-            <el-button v-if="!readonly" v-hasPermi="perm('edit')" link type="primary" icon="Edit" @click="openEdit(row)">修改</el-button>
-            <el-button v-if="!readonly" v-hasPermi="perm('remove')" link type="danger" icon="Delete" @click="remove([row])">删除</el-button>
+            <el-button v-if="!readonly" v-hasPermi="[perm('edit')]" link type="primary" icon="Edit" @click="openEdit(row)">修改</el-button>
+            <el-button v-if="!readonly" v-hasPermi="[perm('remove')]" link type="danger" icon="Delete" @click="remove([row])">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

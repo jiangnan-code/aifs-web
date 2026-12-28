@@ -2,8 +2,8 @@
   <div>
     <CrudPage ref="crud" biz="project" :action-width="330">
       <template #actions="{ row, reload }">
-        <el-button v-if="row.status !== '1'" v-hasPermi="'followup:project:edit'" link type="success" @click="change(row, '1', reload)">发布</el-button>
-        <el-button v-if="row.status === '1'" v-hasPermi="'followup:project:edit'" link type="warning" @click="change(row, '2', reload)">关闭</el-button>
+        <el-button v-if="row.status !== '1'" v-hasPermi="['followup:project:edit']" link type="success" @click="change(row, '1', reload)">发布</el-button>
+        <el-button v-if="row.status === '1'" v-hasPermi="['followup:project:edit']" link type="warning" @click="change(row, '2', reload)">关闭</el-button>
         <el-button link type="primary" @click="openManage(row)">人员与组别</el-button>
       </template>
     </CrudPage>

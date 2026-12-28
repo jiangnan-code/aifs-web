@@ -2,8 +2,8 @@
   <CrudPage biz="alertRecord" readonly :hide="['ruleId', 'recordId', 'handlerId']" :action-width="160" show-time>
     <template #actions="{ row, reload }">
       <template v-if="row.handleStatus === '0'">
-        <el-button v-hasPermi="'followup:alertRecord:edit'" link type="primary" @click="handle(row, '1', reload)">处理</el-button>
-        <el-button v-hasPermi="'followup:alertRecord:edit'" link @click="handle(row, '2', reload)">忽略</el-button>
+        <el-button v-hasPermi="['followup:alertRecord:edit']" link type="primary" @click="handle(row, '1', reload)">处理</el-button>
+        <el-button v-hasPermi="['followup:alertRecord:edit']" link @click="handle(row, '2', reload)">忽略</el-button>
       </template>
       <span v-else class="hint">{{ row.handleNote }}</span>
     </template>

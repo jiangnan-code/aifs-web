@@ -1,10 +1,10 @@
 <template>
   <CrudPage biz="article" :action-width="300" :hide="['auditBy', 'auditTime', 'publishTime', 'authorId']">
     <template #actions="{ row, reload }">
-      <el-button v-if="row.status === '0' || row.status === '3'" v-hasPermi="'followup:article:edit'" link type="success" @click="submit(row, reload)">提交审核</el-button>
+      <el-button v-if="row.status === '0' || row.status === '3'" v-hasPermi="['followup:article:edit']" link type="success" @click="submit(row, reload)">提交审核</el-button>
       <template v-if="row.status === '1'">
-        <el-button v-hasPermi="'followup:article:audit'" link type="success" @click="audit(row, true, reload)">通过</el-button>
-        <el-button v-hasPermi="'followup:article:audit'" link type="danger" @click="audit(row, false, reload)">驳回</el-button>
+        <el-button v-hasPermi="['followup:article:audit']" link type="success" @click="audit(row, true, reload)">通过</el-button>
+        <el-button v-hasPermi="['followup:article:audit']" link type="danger" @click="audit(row, false, reload)">驳回</el-button>
       </template>
     </template>
   </CrudPage>

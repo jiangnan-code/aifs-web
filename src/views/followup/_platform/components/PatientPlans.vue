@@ -2,12 +2,12 @@
   <div>
     <CrudPage ref="crud" biz="patientPlan" readonly :fixed="patientId ? { patientId } : {}" :embedded="!!patientId" :action-width="150" :hide="['prevPlanId']">
       <template #toolbar>
-        <el-button v-hasPermi="'followup:patientPlan:add'" type="primary" plain icon="Plus" @click="assign.show(patientId ? { patientId } : {})">分配方案</el-button>
+        <el-button v-hasPermi="['followup:patientPlan:add']" type="primary" plain icon="Plus" @click="assign.show(patientId ? { patientId } : {})">分配方案</el-button>
       </template>
       <template #actions="{ row }">
         <template v-if="row.status === '0'">
-          <el-button v-hasPermi="'followup:patientPlan:edit'" link type="primary" @click="assign.show({ patientId: row.patientId, projectId: row.projectId, doctorId: row.doctorId }, row.id)">切换</el-button>
-          <el-button v-hasPermi="'followup:patientPlan:edit'" link type="danger" @click="cancel(row)">取消</el-button>
+          <el-button v-hasPermi="['followup:patientPlan:edit']" link type="primary" @click="assign.show({ patientId: row.patientId, projectId: row.projectId, doctorId: row.doctorId }, row.id)">切换</el-button>
+          <el-button v-hasPermi="['followup:patientPlan:edit']" link type="danger" @click="cancel(row)">取消</el-button>
         </template>
       </template>
     </CrudPage>

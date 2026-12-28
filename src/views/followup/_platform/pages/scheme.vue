@@ -13,13 +13,13 @@
         <el-tab-pane v-for="t in types" :key="t.type" :name="t.type" :label="t.label" lazy>
           <CrudPage :ref="(el) => (cruds[t.type] = el)" :key="groupId + t.type" :biz="t.biz" :fixed="{ projectId, groupId }" embedded :action-width="t.type === 'followup' ? 240 : 170" @saved="loadTree">
             <template v-if="t.dict" #toolbar>
-              <el-button v-hasPermi="'followup:projectGroup:edit'" type="success" plain icon="Collection" @click="openDict(t)">从字典批量添加</el-button>
+              <el-button v-hasPermi="['followup:projectGroup:edit']" type="success" plain icon="Collection" @click="openDict(t)">从字典批量添加</el-button>
             </template>
             <template v-else-if="t.type === 'followup'" #toolbar>
-              <el-button v-hasPermi="'followup:form:add'" type="success" plain icon="CopyDocument" @click="libPicker.show()">从表单库引入表单</el-button>
+              <el-button v-hasPermi="['followup:form:add']" type="success" plain icon="CopyDocument" @click="libPicker.show()">从表单库引入表单</el-button>
             </template>
             <template v-if="t.type === 'followup'" #actions="{ row }">
-              <el-button v-hasPermi="'followup:planFollowup:edit'" link type="success" @click="openForms(row)">关联表单</el-button>
+              <el-button v-hasPermi="['followup:planFollowup:edit']" link type="success" @click="openForms(row)">关联表单</el-button>
             </template>
           </CrudPage>
         </el-tab-pane>

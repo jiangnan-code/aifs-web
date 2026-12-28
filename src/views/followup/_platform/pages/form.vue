@@ -2,13 +2,13 @@
   <div>
     <CrudPage ref="crud" biz="form" :action-width="330" :hide="['uiConfig', 'sourceFormId', 'version']">
       <template #toolbar="{ selection, reload }">
-        <el-button v-hasPermi="'followup:form:edit'" type="success" plain icon="Promotion" :disabled="!selection.length" @click="publish(selection, reload)">发布</el-button>
-        <el-button v-hasPermi="'followup:form:add'" plain icon="CopyDocument" @click="copyOpen = true">从表单库复制到项目</el-button>
+        <el-button v-hasPermi="['followup:form:edit']" type="success" plain icon="Promotion" :disabled="!selection.length" @click="publish(selection, reload)">发布</el-button>
+        <el-button v-hasPermi="['followup:form:add']" plain icon="CopyDocument" @click="copyOpen = true">从表单库复制到项目</el-button>
       </template>
       <template #actions="{ row, reload }">
         <el-tag size="small" style="margin-right: 6px">v{{ row.version || 1 }}</el-tag>
         <el-button link type="primary" @click="openVars(row)">变量</el-button>
-        <el-button v-if="row.status === '1'" v-hasPermi="'followup:form:edit'" link type="warning" @click="newVersion(row, reload)">新版本</el-button>
+        <el-button v-if="row.status === '1'" v-hasPermi="['followup:form:edit']" link type="warning" @click="newVersion(row, reload)">新版本</el-button>
       </template>
     </CrudPage>
 

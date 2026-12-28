@@ -2,8 +2,8 @@
   <div>
     <CrudPage ref="crud" biz="projectMember" :fixed="projectId ? { projectId } : {}" :embedded="!!projectId">
       <template #toolbar>
-        <el-button v-hasPermi="'followup:projectMember:add'" type="success" plain icon="User" @click="pick('2')">批量添加医生</el-button>
-        <el-button v-hasPermi="'followup:projectMember:add'" type="success" plain icon="OfficeBuilding" @click="pick('1')">批量添加企业人员</el-button>
+        <el-button v-hasPermi="['followup:projectMember:add']" type="success" plain icon="User" @click="pick('2')">批量添加医生</el-button>
+        <el-button v-hasPermi="['followup:projectMember:add']" type="success" plain icon="OfficeBuilding" @click="pick('1')">批量添加企业人员</el-button>
       </template>
     </CrudPage>
     <el-dialog v-model="askProject" title="选择项目" width="420px" append-to-body>

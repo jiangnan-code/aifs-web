@@ -8,7 +8,7 @@
         <el-tab-pane label="健康档案" name="archive">
           <el-form :model="archive" label-width="100px" style="max-width: 720px">
             <el-form-item v-for="f in archiveFields" :key="f.prop" :label="f.label"><FieldInput v-model="archive[f.prop]" :field="f" /></el-form-item>
-            <el-form-item><el-button v-hasPermi="'followup:patientArchive:edit'" type="primary" @click="saveArchive">保存档案</el-button></el-form-item>
+            <el-form-item><el-button v-hasPermi="['followup:patientArchive:edit']" type="primary" @click="saveArchive">保存档案</el-button></el-form-item>
           </el-form>
         </el-tab-pane>
         <el-tab-pane label="健康方案" name="plan" lazy><PatientPlans :patient-id="current.id" /></el-tab-pane>
