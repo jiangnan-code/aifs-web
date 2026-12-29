@@ -2,13 +2,9 @@
   <div class="login">
     <div class="login-shell">
       <section class="login-brand">
-        <span class="brand-pill">Plus UI Workspace</span>
-        <h1 class="brand-title">企业级后台管理系统</h1>
-        <p class="brand-desc">
-          真正面向企业级的应用框架 组件化 模块化 轻耦合 高扩展 针对企业痛点 业界一流技术栈
-          <br />
-          重写 RuoYi-Vue 所有功能 集成 Sa-Token、Mybatis-Plus、WarmFlow、SpringDoc、Hutool、OSS 定期同步。
-        </p>
+        <span class="brand-pill">{{ title }}</span>
+        <h1 class="brand-title">患者全病程随访管理</h1>
+        <p class="brand-desc">{{ slogan }}</p>
         <div class="brand-highlights">
           <span v-for="item in highlights" :key="item" class="highlight-chip">{{ item }}</span>
         </div>
@@ -23,9 +19,9 @@
       <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
         <div class="title-box">
           <div>
-            <p class="eyebrow">Workspace Sign In</p>
+            <p class="eyebrow">账号登录</p>
             <h3 class="title">{{ title }}</h3>
-            <p class="subtitle">使用当前账号体系登录到业务工作台。</p>
+            <p class="subtitle">登录后进入随访工作台。</p>
           </div>
           <lang-select />
         </div>
@@ -77,27 +73,6 @@
           </router-link>
         </div>
 
-        <div class="social-panel">
-          <span class="social-label">第三方登录</span>
-          <div class="social-actions">
-            <el-button circle :title="$t('login.social.wechat')" @click="doSocialLogin('wechat')">
-              <svg-icon icon-class="wechat" />
-            </el-button>
-            <el-button circle :title="$t('login.social.maxkey')" @click="doSocialLogin('maxkey')">
-              <svg-icon icon-class="maxkey" />
-            </el-button>
-            <el-button circle :title="$t('login.social.topiam')" @click="doSocialLogin('topiam')">
-              <svg-icon icon-class="topiam" />
-            </el-button>
-            <el-button circle :title="$t('login.social.gitee')" @click="doSocialLogin('gitee')">
-              <svg-icon icon-class="gitee" />
-            </el-button>
-            <el-button circle :title="$t('login.social.github')" @click="doSocialLogin('github')">
-              <svg-icon icon-class="github" />
-            </el-button>
-          </div>
-        </div>
-
         <el-form-item class="submit-row">
           <el-button :loading="loading" size="large" type="primary" class="submit-button" @click.prevent="handleLogin">
             <span v-if="!loading">{{ $t('login.login') }}</span>
@@ -108,7 +83,7 @@
     </div>
 
     <div class="el-login-footer">
-      <span>Copyright © 2018-{{ currentYear }} 疯狂的狮子Li All Rights Reserved.</span>
+      <span>{{ copyright }}</span>
     </div>
   </div>
 </template>
@@ -123,20 +98,22 @@ import { HttpStatus } from '@/enums/RespEnum';
 import { useUserStore } from '@/store/modules/user';
 
 const title = import.meta.env.VITE_APP_TITLE;
+const slogan = import.meta.env.VITE_APP_SLOGAN;
 const currentYear = new Date().getFullYear();
+const copyright = import.meta.env.VITE_APP_COPYRIGHT || `© ${currentYear} ${title}`;
 const quickStats = [
-  { label: '细粒度权限管理', value: '动态权限控制' },
-  { label: '主流技术栈', value: '全栈技术集成' },
-  { label: 'UI样式', value: '卡片式' }
+  { label: '随访方案', value: '多病种模板' },
+  { label: '任务执行', value: '自动生成提醒' },
+  { label: '预警处置', value: '异常闭环' }
 ];
-const highlights = ['技术栈全面升级', '动态菜单', '多主题布局', '深浅色主题'];
+const highlights = ['CRF 表单', '健康方案', '随访日历', '科研数据导出'];
 const userStore = useUserStore();
 const router = useRouter();
 const { t } = useI18n();
 
 const loginForm = ref<LoginData>({
-  username: 'admin',
-  password: 'admin123',
+  username: import.meta.env.DEV ? 'admin' : '',
+  password: import.meta.env.DEV ? 'admin123' : '',
   rememberMe: false,
   code: '',
   uuid: ''
