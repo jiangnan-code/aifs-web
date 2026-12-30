@@ -1,0 +1,98 @@
+name: followup-platform-ci
+
+# 智能患者随访平台（推荐部署入口）：本仓库 feature/followup-platform + 后端 aifs 的 claude/modest-sagan-19o3yd
+# 干净克隆 → 前端构建 → 后端打包 → MySQL 空库初始化 → 新账号登录 → 按角色递归打开全部随访入口（无头页面环境 + 真实浏览器）
+on:
+  push:
+    branches: ['feature/followup-platform']
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: '后端 aifs 分支或提交'
+        default: 'claude/modest-sagan-19o3yd'
+
+concurrency:
+  group: followup-platform-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BACKEND_REF: ${{ inputs.backend_ref || 'claude/modest-sagan-19o3yd' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: ry-vue }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检出后端
+        uses: actions/checkout@v4
+        with: { repository: jiangnan-code/aifs, ref: '${{ env.BACKEND_REF }}', path: backend }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: pnpm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven, cache-dependency-path: 'backend/**/pom.xml' }
+      - name: Maven 使用中央仓库（CI 机房在海外）
+        run: |
+          mkdir -p ~/.m2
+          echo '<settings><mirrors><mirror><id>central-all</id><mirrorOf>*</mirrorOf><url>https://repo.maven.apache.org/maven2</url></mirror></mirrors></settings>' > ~/.m2/settings.xml
+      - name: 启动 Redis（与后端 application-dev.yml 的密码一致）
+        run: docker run -d --name redis -p 6379:6379 redis:7 redis-server --requirepass ruoyi123
+      - name: 前端依赖与生产构建
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:prod
+      - name: 后端打包
+        working-directory: backend
+        run: mvn -B -q -DskipTests package -pl ruoyi-admin -am
+      - name: 空库初始化
+        working-directory: backend
+        run: |
+          for f in ry_vue ry_workflow ry_followup; do
+            mysql -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4 ry-vue < script/sql/$f.sql
+          done
+      - name: 造演示数据（接口冒烟，后端临时关闭加密）
+        working-directory: backend
+        run: |
+          nohup java -jar ruoyi-admin/target/ruoyi-admin.jar --spring.profiles.active=dev --captcha.enable=false --api-decrypt.enabled=false > ../app-seed.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf localhost:8080/auth/code >/dev/null && break; sleep 2; done
+          python3 script/tools/followup_smoke_test.py || (tail -200 ../app-seed.log; exit 1)
+          pkill -f ruoyi-admin.jar; sleep 5
+      - name: 按正式配置启动后端（接口加密开启）
+        working-directory: backend
+        run: |
+          nohup java -jar ruoyi-admin/target/ruoyi-admin.jar --spring.profiles.active=dev --captcha.enable=false > ../app.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf localhost:8080/auth/code >/dev/null && exit 0; sleep 2; done
+          tail -200 ../app.log; exit 1
+      - name: 新账号登录，按角色打开全部随访入口（无头页面环境）
+        env:
+          VITE_APP_BASE_API: http://localhost:8080
+          FU_ACCOUNTS_FILE: ${{ runner.temp }}/fu-accounts.json
+        run: pnpm test:followup
+      - name: 真实浏览器按角色打开全部随访入口
+        env:
+          FU_ACCOUNTS_FILE: ${{ runner.temp }}/fu-accounts.json
+          SHOT_DIR: ${{ runner.temp }}/shots
+        run: |
+          mkdir -p $SHOT_DIR $RUNNER_TEMP/pw
+          (cd $RUNNER_TEMP/pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1 >/dev/null && npx playwright install --with-deps chromium)
+          nohup pnpm exec vite --mode development --port 5173 > vite.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:5173 >/dev/null && break; sleep 1; done
+          NODE_PATH=$RUNNER_TEMP/pw/node_modules node tests/followup/browser-walk.cjs
+      - name: 上传截图和日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: followup-platform-ci
+          path: |
+            ${{ runner.temp }}/shots
+            app.log
+            app-seed.log
+            vite.log
+          retention-days: 7
